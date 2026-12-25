@@ -301,6 +301,17 @@ function bindControls() {
     const t = e.target;
     if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) {
       if (e.key === 'Escape' && t === els.slider) { closeTip(); deselect(); }
+      // The range input's own step is a ten-thousandth of the track: about
+      // a seventh of a year after 1800, so six presses in seven moved
+      // nothing and gave a screen reader nothing to say, and a year and a
+      // quarter before 1000 BCE, so one year in five could not be reached.
+      // On the slider an arrow is one year, as it is everywhere else here.
+      const dir = t === els.slider && !e.altKey && !e.ctrlKey && !e.metaKey
+        ? { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key] : 0;
+      if (dir) {
+        e.preventDefault();
+        setYear(scale.clamp(advanceYear(state.year, (e.shiftKey ? 10 : 1) * dir)));
+      }
       return;
     }
     if (e.key === ' ') { e.preventDefault(); state.playing ? pause() : play(); }
