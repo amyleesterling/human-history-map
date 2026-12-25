@@ -491,6 +491,9 @@ function spanWithDuration(civ) {
 }
 
 function syncTipTime(civ) {
+  // asked once: each call filters every loaded border, and this runs on
+  // every year the slider passes while a card is open
+  const feats = data.featuresOf(civ.id, state.year);
   const periods = state.tipCardId === civ.id ? matchingPeriods(state.tipCard, state.year) : [];
   const summary = state.tipSummary;
   if (periods.length || summary) {
@@ -499,7 +502,7 @@ function syncTipTime(civ) {
     els.tipSummary.classList.remove('pending');
     // the chip's one line says first when its polity is not on the map this
     // year, since the card can outlive a turn of the globe and the clock
-    const onMap = data.featuresOf(civ.id, state.year).length > 0;
+    const onMap = feats.length > 0;
     els.tipLine.textContent = onMap ? firstSentence(text) : `Not on the map in ${formatYear(state.year)}. ${firstSentence(text)}`;
     els.tipLine.classList.remove('pending');
     els.tipSource.replaceChildren();
@@ -524,9 +527,9 @@ function syncTipTime(civ) {
     els.tipLine.textContent = 'Summary coming soon.';
     els.tipSource.hidden = true;
   }
-  const drawn = data.featuresOf(civ.id, state.year).length > 0;
+  const drawn = feats.length > 0;
   const label = state.tipLabel;
-  const possession = label && label !== civ.name && data.featuresOf(civ.id, state.year).some(f => f.properties.label === label);
+  const possession = label && label !== civ.name && feats.some(f => f.properties.label === label);
   els.tipName.textContent = possession ? label : civ.name;
   els.tipSpan.textContent = possession ? `Held by ${civ.name} in ${formatYear(state.year)}` : spanWithDuration(civ);
   const meta = [];
