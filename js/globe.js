@@ -140,7 +140,16 @@ export class Globe {
     this._cardRect = null;
     this._reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.mode = opts.mode === 'flat' ? 'flat' : 'globe';
-    this.view = { lon: 30, lat: 25, zoom: 1, ...(opts.view || {}) };
+    // the first view comes from the share link, where a hand-edited or
+    // truncated URL can carry any number (z=0 drew no globe at all, lat=500
+    // an upside-down one), so it is held to the bounds every later view keeps
+    const v0 = opts.view || {};
+    const pick = (n, d) => (Number.isFinite(n) ? n : d);
+    this.view = {
+      lon: wrapLon(pick(v0.lon, 30)),
+      lat: clampLat(pick(v0.lat, 25)),
+      zoom: Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, pick(v0.zoom, 1))),
+    };
     this.polities = [];
     this.selectedId = null;
     this.base = null;
