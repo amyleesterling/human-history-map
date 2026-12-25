@@ -51,4 +51,22 @@ for (const mode of ['globe', 'flat']) {
   assert.ok(p && p.every(Number.isFinite), `${mode}: the centre projects to a point on the canvas`);
   assert.ok(g.projection.scale() > 0, `${mode}: the map has a size`);
 }
-console.log('Passed: the opening view is bounded like every later one.');
+// with reduced motion asked for, a flight to a polity lands at once (no
+// animation frames beyond the one redraw) and still reports the new view;
+// without it the glide is left to the frame clock as before
+{
+  let told = null;
+  const g = open({ lon: 0, lat: 0, zoom: 1 }, { onViewChange: (v) => { told = v; } });
+  g._reduced = true;
+  g.animateTo({ lon: 100, lat: 40, zoom: 8 });
+  assert.equal(g._anim, null, 'no glide is running');
+  assert.deepEqual(g.getView(), { lon: 100, lat: 40, zoom: 8 });
+  assert.deepEqual(told, { lon: 100, lat: 40, zoom: 8 }, 'the URL hears of the new view');
+  g.animateTo({ lat: 500, zoom: 1e9 });
+  assert.deepEqual(g.getView(), { lon: 100, lat: 90, zoom: MAX_ZOOM });
+  g._reduced = false;
+  g.animateTo({ lon: -20, lat: 10, zoom: 2 });
+  assert.ok(g._anim, 'the glide runs when motion is welcome');
+  assert.deepEqual(g.getView(), { lon: 100, lat: 90, zoom: MAX_ZOOM }, 'and has not jumped');
+}
+console.log('Passed: the opening view is bounded like every later one, and reduced motion skips the glide.');

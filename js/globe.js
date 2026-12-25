@@ -243,6 +243,9 @@ export class Globe {
       lat: clampLat(target.lat ?? from.lat),
       zoom: Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, target.zoom ?? from.zoom)),
     };
+    // reduced motion: arrive at once, as the lock-on's brackets do, rather
+    // than turn and zoom the whole globe under the visitor
+    if (this._reduced) { this.setView(to); return; }
     // spin the short way round
     let dlon = to.lon - from.lon;
     if (dlon > 180) dlon -= 360;
